@@ -49,6 +49,8 @@ Utilizatorul a lăsat alegerea la mine („fă cum știi mai bine”).
 
 ## 5. Cum se face
 
+> **Schimbare 2026-12-19 — totul gratuit.** Utilizatorul cere cost zero. API-ul Google cere facturare (Free Tier = 0 imagini), iar sursele gratuite automate testate (Pollinations, Hugging Face anonim) au dat rezultate inutilizabile sau cote epuizate, iar calculatorul nu are GPU pentru generare locală. Decizie: imaginile se generează manual, gratuit, în aplicația **Gemini** (Nano Banana), iar video-ul eroului în **Grok Imagine**, cu prompturile din `docs/media-prompts.md`. Fișierele ajung în `media-src/incoming/`; decuparea (rembg, local), bucla video (ffmpeg, crossfade început/sfârșit, fiindcă Grok nu primește ultimul cadru), tăierea watermark-ului și optimizarea rămân automate. Scripturile pentru API-ul Google rămân în repo pentru cine are facturare.
+
 ### 5.1 Producția de imagini și video (scripturi în `scripts/generate/`)
 
 1. **Cadrul-cheie al scenei** (Nano Banana Pro / cel mai bun model de imagine disponibil pe cheie): dinte molar alb lucios pe implant cromat, 4 muncitori în miniatură în salopete albastre (burghiu vertical sus, lustruire sus-dreapta, furtun/curățare dreapta, lustruire de pe schelă stânga), schelă metalică, stropi fini. Fundal **uni, exact culoarea eroului**, lumină de studio. Format **16:9** (formatul video de lucru), scena în dreapta cadrului, spațiu liber în stânga; pe mobil se încadrează cu `object-position`. 2K. Se generează câteva variante, aleg cea mai bună.
