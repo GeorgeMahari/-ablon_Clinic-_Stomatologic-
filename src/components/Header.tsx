@@ -1,107 +1,150 @@
-import React from 'react';
-import { Menu, X, Phone } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { SITE } from '../constants';
+import { LogoMark } from './ui/LogoMark';
 
 interface HeaderProps {
   onNavigate: (page: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
-  const [isOpen, setIsOpen] = React.useState(false);
+export const NAV_ITEMS = [
+  { name: 'Despre noi', id: 'about' },
+  { name: 'Servicii', id: 'services' },
+  { name: 'Rezultate', id: 'results' },
+  { name: 'Prețuri', id: 'pricing' },
+  { name: 'Echipa', id: 'team' },
+  { name: 'Recenzii', id: 'testimonials' },
+  { name: 'Blog', id: 'blog' },
+];
 
-  const navItems = [
-    { name: 'Acasă', id: 'home' },
-    { name: 'Despre noi', id: 'about' },
-    { name: 'Servicii', id: 'services' },
-    { name: 'Echipa', id: 'team' },
-    { name: 'Testimoniale', id: 'testimonials' },
-    { name: 'Blog', id: 'blog' },
-    { name: 'Programare', id: 'booking' },
-  ];
+export function Header({ onNavigate }: HeaderProps) {
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  // solid background once the page scrolls past the hero's top edge
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        setSolid(window.scrollY > 40);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Esc closes the mobile menu and returns focus to its button
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const go = (id: string) => {
+    setOpen(false);
+    onNavigate(id);
+  };
+
+  const dark = solid || open;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          <div 
-            className="shrink-0 flex items-center cursor-pointer"
-            onClick={() => onNavigate('home')}
-          >
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl mr-2">
-              {SITE.logoLetter}
-            </div>
-            <span className="text-xl font-serif font-bold tracking-tight">{SITE.clinicName}</span>
-          </div>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
+        dark ? 'bg-white/85 shadow-[0_8px_30px_-20px_rgba(18,50,74,0.5)] backdrop-blur-md' : 'bg-transparent'
+      }`}
+    >
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <button
+          type="button"
+          onClick={() => go('home')}
+          className={`flex shrink-0 items-center gap-2.5 transition-colors ${dark ? 'text-ink' : 'text-white'}`}
+          aria-label={`${SITE.clinicName} — acasă`}
+        >
+          <LogoMark className={`size-8 ${dark ? 'text-deep' : 'text-lime'}`} />
+          <span className="text-xl font-semibold tracking-tight">{SITE.clinicName}</span>
+        </button>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex space-x-8 items-center">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onNavigate(item.id)}
-                className="text-slate-600 hover:text-primary transition-colors font-medium text-sm"
-              >
-                {item.name}
-              </button>
-            ))}
-            <button 
-              onClick={() => onNavigate('booking')}
-              className="bg-primary text-white px-6 py-2.5 rounded-full font-semibold text-sm hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
-            >
-              Programează-te
-            </button>
-          </nav>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigare principală">
+          {NAV_ITEMS.map((item) => (
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-slate-600 hover:text-primary p-2"
+              key={item.id}
+              type="button"
+              data-nav={item.id}
+              onClick={() => go(item.id)}
+              className={`nav-link text-[0.95rem] font-medium transition-colors ${dark ? 'text-ink/70 hover:text-ink' : 'text-white hover:opacity-80 [text-shadow:0_1px_2px_rgba(18,50,74,0.2)]'}`}
             >
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
+              {item.name}
             </button>
-          </div>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-nav-contact
+            onClick={() => go('booking')}
+            className={`pill-cta !py-1.5 !pl-5 text-[0.95rem] ${dark ? '!bg-deep !text-white' : ''}`}
+          >
+            Contact
+            <span className="pill-cta__icon !size-8">
+              <ArrowUpRight size={16} strokeWidth={2.25} />
+            </span>
+          </button>
+          <button
+            ref={toggle}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Închide meniul' : 'Deschide meniul'}
+            className={`grid size-11 place-items-center rounded-full transition-colors lg:hidden ${dark ? 'text-ink hover:bg-mist' : 'text-white hover:bg-white/15'}`}
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Nav */}
       <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-slate-100 overflow-hidden"
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Navigare mobil"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="border-t border-ink/5 bg-white/95 px-5 pb-6 pt-2 backdrop-blur-md lg:hidden"
           >
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    onNavigate(item.id);
-                    setIsOpen(false);
-                  }}
-                  className="block w-full text-left px-4 py-3 text-base font-medium text-slate-600 hover:text-primary hover:bg-slate-50 rounded-lg transition-all"
-                >
-                  {item.name}
-                </button>
+            <ul className="mx-auto max-w-7xl">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => go(item.id)}
+                    className="block w-full rounded-xl px-3 py-3.5 text-left text-lg font-medium text-ink hover:bg-mist"
+                  >
+                    {item.name}
+                  </button>
+                </li>
               ))}
-              <div className="pt-4">
-                <button 
-                  onClick={() => {
-                    onNavigate('booking');
-                    setIsOpen(false);
-                  }}
-                  className="w-full bg-primary text-white px-6 py-4 rounded-xl font-bold text-center hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
-                >
-                  Programează-te
-                </button>
-              </div>
-            </div>
-          </motion.div>
+            </ul>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>
   );
-};
+}
