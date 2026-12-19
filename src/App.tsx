@@ -63,7 +63,7 @@ export default function App() {
   if (currentView === 'admin') {
     return (
       <>
-        <AdminDashboard />
+        <AdminDashboard onNewBooking={handleBookClick} />
         <button
           type="button"
           onClick={() => setCurrentView('home')}

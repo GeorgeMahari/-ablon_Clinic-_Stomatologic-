@@ -1,146 +1,160 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { LayoutDashboard, Users, Calendar, Settings, Bell, Search, Filter, MoreVertical } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Bell, Calendar, LayoutDashboard, Plus, Search, Settings, Users } from 'lucide-react';
+import { SERVICES, SITE, TEAM } from '../constants';
+import { LogoMark } from './ui/LogoMark';
 
-export const AdminDashboard: React.FC = () => {
+type Status = 'Confirmat' | 'În așteptare' | 'Anulat';
+
+// DEMO — date fictive pentru prezentare; conectați aici sistemul de programări al clinicii.
+const PATIENTS = ['Andreea Vasile', 'Cristian Moldovan', 'Simona Tudor', 'Bogdan Pavel', 'Larisa Neagu', 'Victor Ilie', 'Diana Rusu'];
+const STATUSES: Status[] = ['Confirmat', 'În așteptare', 'Confirmat', 'Anulat', 'Confirmat', 'În așteptare', 'Confirmat'];
+const APPOINTMENTS = PATIENTS.map((patient, i) => ({
+  id: i,
+  patient,
+  service: SERVICES[i % SERVICES.length].title,
+  doctor: TEAM[i % TEAM.length].name,
+  when: `${12 + i} ian., ${['09:00', '10:30', '12:00', '14:30', '16:00'][i % 5]}`,
+  status: STATUSES[i],
+}));
+
+const STATUS_STYLE: Record<Status, string> = {
+  Confirmat: 'bg-lime/50 text-ink',
+  'În așteptare': 'bg-sky/25 text-deep',
+  Anulat: 'bg-rose-100 text-rose-700',
+};
+
+const NAV = [
+  { Icon: LayoutDashboard, label: 'Dashboard', active: true },
+  { Icon: Calendar, label: 'Programări' },
+  { Icon: Users, label: 'Pacienți' },
+  { Icon: Bell, label: 'Notificări' },
+  { Icon: Settings, label: 'Setări' },
+];
+
+interface AdminDashboardProps {
+  onNewBooking: () => void;
+}
+
+export function AdminDashboard({ onNewBooking }: AdminDashboardProps) {
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<Status | 'Toate'>('Toate');
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return APPOINTMENTS.filter(
+      (a) => (status === 'Toate' || a.status === status) && (!q || [a.patient, a.service, a.doctor].some((f) => f.toLowerCase().includes(q))),
+    );
+  }, [query, status]);
+
+  const stats = [
+    { label: 'Programări luna aceasta', value: '124' },
+    { label: 'Pacienți noi', value: '32' },
+    { label: 'Anulări', value: '8' },
+    { label: 'Grad de ocupare', value: '86%' },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50 flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col">
-        <div className="p-8">
-          <div className="flex items-center mb-10">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-lg mr-2">
-              
-            </div>
-            <span className="text-lg font-serif font-bold tracking-tight">Admin Panel</span>
-          </div>
-
-          <nav className="space-y-2">
-            {[
-              { icon: LayoutDashboard, label: 'Dashboard', active: true },
-              { icon: Calendar, label: 'Programări' },
-              { icon: Users, label: 'Pacienți' },
-              { icon: Bell, label: 'Notificări' },
-              { icon: Settings, label: 'Setări' },
-            ].map((item) => (
-              <button
-                key={item.label}
-                className={`w-full flex items-center px-4 py-3 rounded-xl transition-all ${
-                  item.active ? 'bg-primary text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <item.icon size={20} className="mr-3" />
-                <span className="font-medium">{item.label}</span>
-              </button>
-            ))}
-          </nav>
+    <div className="flex min-h-screen bg-mist">
+      <aside className="hidden w-64 shrink-0 flex-col bg-ink text-white md:flex">
+        <div className="flex items-center gap-2.5 p-7">
+          <LogoMark className="size-7 text-lime" />
+          <span className="font-semibold tracking-tight">{SITE.clinicName}</span>
         </div>
-        
-        <div className="mt-auto p-8 border-t border-white/5">
-          <div className="flex items-center">
-            <div className="w-10 h-10 rounded-full placeholder-box text-[8px] mr-3">Admin</div>
-            <div>
-              <p className="text-sm font-bold">Nume Admin</p>
-              <p className="text-xs text-slate-500">Super Admin</p>
-            </div>
-          </div>
-        </div>
+        <nav className="space-y-1 px-4" aria-label="Admin">
+          {NAV.map(({ Icon, label, active }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={active ? () => window.scrollTo({ top: 0, behavior: 'smooth' }) : undefined}
+              aria-current={active ? 'page' : undefined}
+              aria-disabled={!active || undefined}
+              title={active ? undefined : 'Disponibil în versiunea completă'}
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left ${
+                active ? 'bg-white/10 font-semibold text-white' : 'cursor-not-allowed text-white/45'
+              }`}
+            >
+              <Icon size={19} className={active ? 'text-lime' : ''} />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <p className="mt-auto border-t border-white/10 p-7 text-xs leading-relaxed text-white/45">Panou demonstrativ, cu date fictive.</p>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col">
-        {/* Header */}
-        <header className="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between">
-          <div className="relative w-96">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-ink/5 bg-white px-6 py-4 lg:px-10">
+          <label className="relative block w-full max-w-sm">
+            <span className="sr-only">Caută</span>
+            <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" />
             <input
-              type="text"
-              placeholder="Caută programări, pacienți..."
-              className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Caută pacient, serviciu sau medic"
+              className="field py-2.5 pl-11"
             />
-          </div>
-          <div className="flex items-center space-x-4">
-            <button className="w-10 h-10 bg-slate-50 text-slate-600 rounded-xl flex items-center justify-center hover:bg-slate-100 transition-colors relative">
-              <Bell size={20} />
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-            </button>
-            <div className="h-8 w-px bg-slate-200 mx-2"></div>
-            <button className="bg-primary text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-primary-dark transition-all">
-              Programare Nouă
-            </button>
-          </div>
+          </label>
+          <button type="button" onClick={onNewBooking} className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-deep">
+            <Plus size={17} />
+            Programare nouă
+          </button>
         </header>
 
-        {/* Dashboard Content */}
-        <div className="p-8 overflow-y-auto">
-          <div className="flex items-center justify-between mb-8">
-            <h1 className="text-2xl font-bold text-slate-900">Gestionare Programări</h1>
-            <button className="flex items-center text-slate-600 font-bold hover:text-primary transition-colors">
-              <Filter size={18} className="mr-2" />
-              Filtrează
-            </button>
-          </div>
+        <div className="p-6 lg:p-10">
+          <h1 className="text-3xl font-light tracking-tight text-ink">Programări</h1>
 
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-            {[
-              { label: 'Total Programări', value: '124', change: '+12%', color: 'blue' },
-              { label: 'Pacienți Noi', value: '32', change: '+5%', color: 'emerald' },
-              { label: 'Anulări', value: '8', change: '-2%', color: 'rose' },
-              { label: 'Venit Estimat', value: '€12,400', change: '+18%', color: 'amber' },
-            ].map((stat) => (
-              <div key={stat.label} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">{stat.label}</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-3xl font-bold text-slate-900">{stat.value}</p>
-                  <p className={`text-xs font-bold ${stat.change.startsWith('+') ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {stat.change}
-                  </p>
-                </div>
+          <dl className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label} className="rounded-2xl bg-white p-6">
+                <dt className="text-sm text-ink/55">{s.label}</dt>
+                <dd className="mt-2 text-4xl font-light tracking-tight text-ink tabular-nums">{s.value}</dd>
               </div>
+            ))}
+          </dl>
+
+          <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Filtrează după status">
+            {(['Toate', 'Confirmat', 'În așteptare', 'Anulat'] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={status === s}
+                onClick={() => setStatus(s)}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${status === s ? 'bg-ink text-white' : 'bg-white text-ink/70 hover:text-ink'}`}
+              >
+                {s}
+              </button>
             ))}
           </div>
 
-          {/* Table */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <table className="w-full text-left">
+          <div className="mt-4 overflow-x-auto rounded-2xl bg-white">
+            <table className="w-full min-w-[44rem] text-left">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Pacient</th>
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Serviciu</th>
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Medic</th>
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Dată & Oră</th>
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider"></th>
+                <tr className="border-b border-ink/5 text-sm text-ink/55">
+                  <th className="px-6 py-4 font-medium">Pacient</th>
+                  <th className="px-6 py-4 font-medium">Serviciu</th>
+                  <th className="px-6 py-4 font-medium">Medic</th>
+                  <th className="px-6 py-4 font-medium">Dată și oră</th>
+                  <th className="px-6 py-4 font-medium">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <tr key={i} className="hover:bg-slate-50 transition-colors">
+              <tbody className="divide-y divide-ink/5">
+                {rows.map((a) => (
+                  <tr key={a.id} className="hover:bg-mist/50">
+                    <td className="px-6 py-4 font-semibold text-ink">{a.patient}</td>
+                    <td className="px-6 py-4 text-ink/70">{a.service}</td>
+                    <td className="px-6 py-4 text-ink/70">{a.doctor}</td>
+                    <td className="px-6 py-4 text-ink/70 tabular-nums">{a.when}</td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center">
-                        <div className="w-8 h-8 rounded-full placeholder-box text-[6px] mr-3">P</div>
-                        <span className="font-bold text-slate-900">Nume Pacient {i}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-slate-600">Nume serviciu</td>
-                    <td className="px-6 py-4 text-sm text-slate-600">Nume Dentist</td>
-                    <td className="px-6 py-4 text-sm text-slate-600">21 Feb 2026, 10:30</td>
-                    <td className="px-6 py-4">
-                      <span className="px-3 py-1 bg-emerald-100 text-emerald-600 rounded-full text-xs font-bold">Confirmat</span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button className="text-slate-400 hover:text-slate-900 transition-colors">
-                        <MoreVertical size={18} />
-                      </button>
+                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLE[a.status]}`}>{a.status}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {rows.length === 0 && <p className="px-6 py-10 text-center text-ink/55">Nicio programare nu corespunde căutării.</p>}
           </div>
         </div>
       </main>
     </div>
   );
-};
+}
