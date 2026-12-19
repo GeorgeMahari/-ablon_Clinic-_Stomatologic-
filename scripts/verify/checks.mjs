@@ -51,9 +51,11 @@ export const checks = [
         await p.sleep(250);
       }
       await p.ev(`document.querySelector('#booking form [type=submit]').click()`);
-      await p.sleep(300);
+      await p.sleep(500);
       const alert2 = await p.ev('window.__alert ?? null');
-      return alert2 ? true : 'filled form did not submit';
+      if (alert2) return 'uses window.alert instead of an inline confirmation';
+      const ok = await p.ev(`document.querySelector('#booking [role=status]')?.textContent ?? null`);
+      return ok ? true : 'filled form did not show a confirmation';
     },
   },
   {
@@ -305,6 +307,65 @@ export const checks = [
         return out;
       })()`);
       return dead.length ? `${dead.length} dead controls: ` + dead.join(' | ') : true;
+    },
+  },
+  {
+    name: 'dropdown-keyboard',
+    async run(p) {
+      const key = async (k, code, vk) => {
+        await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk });
+        await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk });
+        await p.sleep(120);
+      };
+      await p.ev(`document.querySelector('#booking [aria-haspopup=listbox]').focus()`);
+      await key('ArrowDown', 'ArrowDown', 40);
+      const open = await p.ev(`document.querySelector('#booking [role=listbox]') ? true : false`);
+      if (!open) return 'ArrowDown did not open a listbox';
+      await key('ArrowDown', 'ArrowDown', 40);
+      await key('Enter', 'Enter', 13);
+      const label = await p.ev(`document.querySelector('#booking [aria-haspopup=listbox]').textContent.trim()`);
+      const closed = await p.ev(`!document.querySelector('#booking [role=listbox]')`);
+      const focused = await p.ev(`document.activeElement?.getAttribute('aria-haspopup')`);
+      if (!closed) return 'Enter did not close the listbox';
+      if (focused !== 'listbox') return 'focus did not return to the trigger';
+      await key('ArrowDown', 'ArrowDown', 40);
+      await key('Escape', 'Escape', 27);
+      const closed2 = await p.ev(`!document.querySelector('#booking [role=listbox]')`);
+      return closed2 && /\S/.test(label) && !/Selectează/.test(label) ? true : `label="${label}" escClosed=${closed2}`;
+    },
+  },
+  {
+    name: 'chat-replies',
+    async run(p) {
+      await ready(p);
+      await p.ev(`document.querySelector('[data-chat-toggle]')?.click()`);
+      await p.sleep(600);
+      const input = await p.ev(`!!document.querySelector('[data-chat] input')`);
+      if (!input) return 'chat panel or input missing';
+      await p.ev(`(() => { const i = document.querySelector('[data-chat] input'); __t.set(i, 'Cât costă un implant?'); i.form.requestSubmit(); })()`);
+      await p.sleep(1600);
+      const n = await p.ev(`document.querySelectorAll('[data-chat] [data-msg]').length`);
+      const emoji = await p.ev(`/\\p{Extended_Pictographic}/u.test(document.querySelector('[data-chat]').textContent)`);
+      if (emoji) return 'emoji in chat panel';
+      return n >= 3 ? true : `only ${n} messages after sending`;
+    },
+  },
+  {
+    name: 'admin-search',
+    async run(p) {
+      await ready(p);
+      await p.ev(`document.querySelector('button[title="Admin Dashboard"]').click()`);
+      await p.sleep(800);
+      const rows = () => p.ev(`document.querySelectorAll('main tbody tr').length`);
+      const before = await rows();
+      if (before < 4) return `only ${before} rows`;
+      const name = await p.ev(`document.querySelector('main tbody tr td').textContent.trim()`);
+      await p.ev(`__t.set(document.querySelector('main input[type=search]'), document.querySelector('main tbody tr td').textContent.trim().split(' ')[0])`);
+      await p.sleep(300);
+      const after = await rows();
+      if (!(after >= 1 && after < before)) return `search did not filter: ${before} -> ${after} (${name})`;
+      const dead = await p.ev(`[...document.querySelectorAll('button:not([disabled]):not([aria-disabled=true])')].filter(b => { const k = Object.keys(b).find(k => k.startsWith('__reactProps$')); return !(k && b[k].onClick) && !(b.type === 'submit' && b.form); }).map(b => (b.textContent.trim() || b.getAttribute('aria-label') || '?').slice(0, 25))`);
+      return dead.length ? 'dead admin controls: ' + dead.join(' | ') : true;
     },
   },
 ];
