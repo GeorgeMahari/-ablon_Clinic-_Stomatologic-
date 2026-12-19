@@ -51,13 +51,13 @@ Utilizatorul a lăsat alegerea la mine („fă cum știi mai bine”).
 
 ### 5.1 Producția de imagini și video (scripturi în `scripts/generate/`)
 
-1. **Cadrul-cheie al scenei** (Nano Banana Pro / cel mai bun model de imagine disponibil pe cheie): dinte molar alb lucios pe implant cromat, 4 muncitori în miniatură în salopete albastre (burghiu vertical sus, lustruire sus-dreapta, furtun/curățare dreapta, lustruire de pe schelă stânga), schelă metalică, stropi fini. Fundal **uni, exact culoarea eroului**, lumină de studio. Format **16:9** (Veo acceptă doar 16:9 sau 9:16), scena în dreapta cadrului, spațiu liber în stânga; pe mobil se încadrează cu `object-position`. 2K. Se generează câteva variante, aleg cea mai bună.
-2. **Video în buclă** (Veo 3.1, image-to-video): același cadru ca **prim și ultim frame** → bucla se închide fără săritură. Mișcări cerute în prompt: burghiu care vibrează, lustruire circulară, furtun care se leagănă, corpuri care se apleacă, picături. 8 s.
+1. **Cadrul-cheie al scenei** (Nano Banana Pro / cel mai bun model de imagine disponibil pe cheie): dinte molar alb lucios pe implant cromat, 4 muncitori în miniatură în salopete albastre (burghiu vertical sus, lustruire sus-dreapta, furtun/curățare dreapta, lustruire de pe schelă stânga), schelă metalică, stropi fini. Fundal **uni, exact culoarea eroului**, lumină de studio. Format **16:9** (formatul video de lucru), scena în dreapta cadrului, spațiu liber în stânga; pe mobil se încadrează cu `object-position`. 2K. Se generează câteva variante, aleg cea mai bună.
+2. **Video în buclă** (Gemini Omni Flash, `gemini-omni-1.2-flash`, interpolare între cadre; Veo a fost retras în iunie 2026): același cadru ca **prim și ultim frame** → bucla se închide fără săritură. Mișcări cerute în prompt: burghiu care vibrează, lustruire circulară, furtun care se leagănă, corpuri care se apleacă, picături. 8 s.
 3. **Post-procesare cu ffmpeg** (instalat): WebM (VP9) + MP4 (H.264) pentru Safari, 720p și 1080p, fără sunet, ~1–3 MB; poster WebP/AVIF din primul cadru.
 4. **Poze de site** (același model de imagine, stil fotografic consecvent, paleta albastru/alb): pacientă zâmbitoare (decupată cu fundal transparent prin `rembg` (unealtă Python instalată local, nu dependență a site-ului), ca să interacționeze cu cardul de statistici), 2 avatare pentru „+2K”, 6 medici, 6 servicii, 4 articole de blog, 3 pacienți pentru testimoniale, interior clinică, rezultate înainte/după.
 5. Toate imaginile: WebP/AVIF optimizate, cu `width`/`height` sau `aspect-ratio`; fișierele sursă nu intră în repo, doar cele optimizate din `public/media/`.
 
-Costul estimat: imagini ~0,05–0,25 $/buc (~25–40 buc cu variante), video ~0,05–0,40 $/s (câteva încercări de 8 s) → **aprox. 5–25 $ total**. Prețurile exacte se verifică în contul AI Studio înainte de generare.
+Costul estimat: imagini ~0,05–0,25 $/buc (~25–40 buc cu variante), video ~0,10 $/s la 720p pe Omni Flash (câteva încercări de 8 s) → **aprox. 5–25 $ total**. Prețurile exacte se verifică în contul AI Studio înainte de generare.
 
 ### 5.2 Compoziția eroului
 
@@ -108,10 +108,10 @@ Tot conținutul editabil (nume clinică, titluri, contacte, statistici, prețuri
 - Video-ul rulează, bucla nu sare, se oprește în afara ecranului, poster la reduced motion.
 - Fără layout shift la încărcarea imaginilor.
 
-## 7. De decis de utilizator
+## 7. Decizii ale utilizatorului (2026-12-19)
 
-1. **Conținutul demo:** acum sunt placeholdere („Nume serviciu 1”). Pentru vânzare propun **text demo realist în română** (titlu, servicii reale gen „Implantologie”, prețuri și statistici exemplu), marcat clar ca exemplu în `constants.ts`. Alternativa: rămân placeholdere.
-2. **Cheia API:** de creat în Google AI Studio cu facturarea activă și pusă în variabila de mediu `GEMINI_API_KEY`.
+1. **Conținut demo realist în română** (titlu, servicii reale, prețuri și statistici exemplu), marcat ca exemplu în `constants.ts`.
+2. **Cheia Google AI Studio** e setată în variabila de mediu de utilizator `GEMINI_API_KEY`. Modele disponibile verificate: imagini (`gemini-3-pro-image`, `gemini-nano-banana-3`, `gemini-3.1-flash-image` etc.) și video (`gemini-omni-1.2-flash`). Chei Grok/OpenRouter nu există pe sistem și nu sunt necesare.
 
 ## 8. Lăsat la constructor
 
