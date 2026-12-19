@@ -1,13 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", serif;
-  
-  --color-primary: #0ea5e9;
-  --color-primary-dark: #0284c7;
-  --color-accent: #f0f9ff;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-sky: #78b5df;
+  --color-sky-2: #83bce3;
+  --color-deep: #4d95ca;
+  --color-mist: #eaf5fc;
+  --color-lime: #d9f36a;
+
+  /* alias-uri păstrate pentru componentele existente */
+  --color-primary: #4d95ca;
+  --color-primary-dark: #3b7fb3;
+  --color-accent: #eaf5fc;
+}
+
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.25 7%, 0.9 20%, 1.08 30%, 1.02 42%, 0.99 55%, 1);
+  --text-soft: rgba(255, 255, 255, 0.82);
 }
 
 @layer base {
@@ -16,7 +34,7 @@
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif;
+    @apply font-sans tracking-tight;
   }
 
   /* Header-ul fix (h-20) acoperea titlul secțiunii la scrollIntoView */
