@@ -1,5 +1,5 @@
 // Minimal Chrome DevTools Protocol driver (no dependencies).
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,15 +8,23 @@ const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Applic
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let nextPort = 9400 + Math.floor(Math.random() * 400);
 
+function killTree(proc) {
+  try {
+    if (process.platform === 'win32') execSync(`taskkill /pid ${proc.pid} /T /F`, { stdio: 'ignore' });
+    else proc.kill();
+  } catch {}
+}
+
 export async function openPage(url, { width = 1440, height = 900, reducedMotion = false, blockUrls = [], mobile = width < 768 } = {}) {
   const port = nextPort++;
   const profile = mkdtempSync(join(tmpdir(), 'cdp-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio', 'about:blank']);
   let targets;
-  for (let i = 0; i < 50 && !targets; i++) {
+  for (let i = 0; i < 150 && !targets?.some?.((t) => t.type === 'page'); i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
   }
+  if (!targets?.some?.((t) => t.type === 'page')) { killTree(chrome); throw new Error('Chrome did not start'); }
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0;
@@ -51,6 +59,6 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
       const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: fullPage });
       writeFileSync(path, Buffer.from(r.data, 'base64'));
     },
-    async close() { ws.close(); chrome.kill(); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
+    async close() { ws.close(); killTree(chrome); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
   };
 }

@@ -112,4 +112,118 @@ export const checks = [
       return missing.length ? `${missing.length}/${paths.length} missing: ` + missing.join(', ') : true;
     },
   },
+  {
+    name: 'nav-targets',
+    async run(p) {
+      const want = ['about', 'services', 'results', 'pricing', 'team', 'testimonials', 'blog'];
+      const ids = await p.ev(`[...document.querySelectorAll('header nav [data-nav]')].map(b => b.dataset.nav)`);
+      if (JSON.stringify(ids) !== JSON.stringify(want)) return 'nav items: ' + ids.join(',');
+      const bad = [];
+      for (const id of [...want, 'booking']) {
+        await p.ev(`window.scrollTo(0, 0)`);
+        await p.sleep(200);
+        const sel = id === 'booking' ? 'header [data-nav-contact]' : `header nav [data-nav="${id}"]`;
+        await p.ev(`document.querySelector('${sel}').click()`);
+        await p.sleep(1400);
+        const top = await p.ev(`document.getElementById('${id}') ? Math.round(document.getElementById('${id}').getBoundingClientRect().top) : null`);
+        if (top === null || top < 40 || top > 160) bad.push(`${id}:${top}`);
+      }
+      return bad.length ? 'not scrolled into place: ' + bad.join(' ') : true;
+    },
+  },
+  {
+    name: 'nav-mobile-esc',
+    opts: { width: 390, height: 844 },
+    async run(p) {
+      await p.ev(`document.querySelector('header button[aria-controls="mobile-menu"]').click()`);
+      await p.sleep(500);
+      if (!(await p.ev(`!!document.getElementById('mobile-menu')`))) return 'menu did not open';
+      if (!(await p.ev(`document.querySelector('header button[aria-controls="mobile-menu"]').getAttribute('aria-expanded') === 'true'`))) return 'aria-expanded not true';
+      await p.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+      await p.sleep(600);
+      const closed = await p.ev(`!document.getElementById('mobile-menu')`);
+      const focus = await p.ev(`document.activeElement === document.querySelector('header button[aria-controls="mobile-menu"]')`);
+      return closed && focus ? true : `closed=${closed} focusReturned=${focus}`;
+    },
+  },
+  {
+    name: 'hero-video-plays',
+    async run(p) {
+      await p.sleep(1500);
+      const t0 = await p.ev(`document.querySelector('#home video')?.currentTime ?? -1`);
+      await p.sleep(1500);
+      const t1 = await p.ev(`document.querySelector('#home video')?.currentTime ?? -1`);
+      return t0 >= 0 && t1 > t0 ? true : `currentTime ${t0} -> ${t1}`;
+    },
+  },
+  {
+    name: 'hero-video-pauses',
+    async run(p) {
+      await p.sleep(1500);
+      await p.ev(`window.scrollTo(0, document.body.scrollHeight)`);
+      await p.sleep(1200);
+      const paused = await p.ev(`document.querySelector('#home video')?.paused`);
+      await p.ev(`window.scrollTo(0, 0)`);
+      await p.sleep(1200);
+      const resumed = await p.ev(`document.querySelector('#home video')?.paused === false`);
+      return paused === true && resumed ? true : `paused offscreen=${paused} resumed=${resumed}`;
+    },
+  },
+  {
+    name: 'hero-reduced-motion',
+    opts: { reducedMotion: true },
+    async run(p) {
+      await p.sleep(800);
+      const video = await p.ev(`!!document.querySelector('#home video')`);
+      const poster = await p.ev(`(() => { const i = document.querySelector('#home [data-hero-poster]'); return !!i && i.naturalWidth > 0 && i.getBoundingClientRect().width > 300; })()`);
+      return !video && poster ? true : `video=${video} poster=${poster}`;
+    },
+  },
+  {
+    name: 'hero-video-blocked',
+    opts: { blockUrls: ['*.webm', '*.mp4'] },
+    async run(p) {
+      await p.ev(`window.__cls = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: 'layout-shift', buffered: true });`);
+      await p.sleep(2500);
+      const poster = await p.ev(`(() => { const i = document.querySelector('#home [data-hero-poster]'); if (!i || !i.naturalWidth) return false; const r = i.getBoundingClientRect(); return r.width > 300 && getComputedStyle(i).opacity !== '0'; })()`);
+      const cls = await p.ev('window.__cls');
+      return poster && cls < 0.05 ? true : `poster visible=${poster} CLS=${cls.toFixed(3)}`;
+    },
+  },
+  {
+    name: 'hero-ios-attrs',
+    async run(p) {
+      const r = await p.ev(`(() => { const v = document.querySelector('#home video'); if (!v) return 'no video';
+        const types = [...v.querySelectorAll('source')].map(s => s.type);
+        return { muted: v.muted, inline: v.playsInline, controls: v.controls, loop: v.loop, types }; })()`);
+      if (typeof r === 'string') return r;
+      const ok = r.muted && r.inline && !r.controls && r.loop && r.types[0] === 'video/webm' && r.types.includes('video/mp4');
+      return ok ? true : JSON.stringify(r);
+    },
+  },
+  {
+    name: 'hero-long-headline',
+    async run(p) {
+      await p.sleep(1800);
+      const r = await p.ev(`(() => {
+        const h = document.querySelector('#home h1');
+        h.textContent = h.textContent + ' ' + h.textContent;
+        const hr = h.getBoundingClientRect();
+        const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const card = document.querySelector('#home .loyalty-card')?.getBoundingClientRect();
+        const v = document.querySelector('#home [data-hero-poster]').getBoundingClientRect();
+        const tooth = { left: v.left + v.width * 0.56, right: v.left + v.width * 0.9, top: v.top + v.height * 0.08, bottom: v.bottom };
+        return { card: card ? overlap(hr, card) : 'no card', tooth: overlap(hr, tooth) };
+      })()`);
+      return r.card === false && r.tooth === false ? true : 'headline overlaps: ' + JSON.stringify(r);
+    },
+  },
+  {
+    name: 'hero-headline-lines',
+    async run(p) {
+      await p.sleep(1500);
+      const lines = await p.ev(`(() => { const h = document.querySelector('#home h1'); const lh = parseFloat(getComputedStyle(h).lineHeight); return Math.round(h.getBoundingClientRect().height / lh); })()`);
+      return lines === 3 ? true : `headline has ${lines} lines`;
+    },
+  },
 ];
