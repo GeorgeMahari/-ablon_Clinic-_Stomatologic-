@@ -8,3 +8,4 @@ coverage/
 !.env.example
 .impeccable/
 Exemplu_interfa*.png
+media-src/
