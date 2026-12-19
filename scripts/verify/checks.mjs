@@ -1,4 +1,7 @@
 // Each check: { name, opts?, allowLogs?, run(page) => true | 'reason' }
+import { readFileSync } from 'node:fs';
+
+const BASE = process.env.BASE_URL || 'http://localhost:3000';
 export const HELPERS = `(() => {
   const t = window.__t = {};
   t.btn = (text, root = document) => [...root.querySelectorAll('button, a')].find(b => b.textContent.trim().includes(text));
@@ -92,6 +95,21 @@ export const checks = [
     async run(p) {
       const bad = await p.ev(`['Nume serviciu', 'Titlu articol', 'Nume Dentist', 'Titlu principal clinică', 'Logo Clinică', 'placeholder'].filter(s => document.body.innerText.includes(s))`);
       return bad.length ? 'placeholder text still shown: ' + bad.join(', ') : true;
+    },
+  },
+  {
+    name: 'media-complete',
+    async run() {
+      const src = readFileSync(new URL('../../src/constants.ts', import.meta.url), 'utf8');
+      const paths = [...new Set(src.match(/\/media\/[\w\-/.]+/g))].concat(
+        ['scene.webm', 'scene.mp4', 'scene-720.webm', 'scene-720.mp4', 'poster.webp', 'poster.jpg', 'patient.webp', 'avatar-1.webp', 'avatar-2.webp'].map((f) => '/media/hero/' + f));
+      const missing = [];
+      for (const path of paths) {
+        const res = await fetch(BASE + path);
+        const type = res.headers.get('content-type') || '';
+        if (!res.ok || type.includes('text/html')) missing.push(path);
+      }
+      return missing.length ? `${missing.length}/${paths.length} missing: ` + missing.join(', ') : true;
     },
   },
 ];
