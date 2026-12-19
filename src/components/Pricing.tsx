@@ -27,8 +27,10 @@ export function Pricing({ onBook }: PricingProps) {
                     p.featured ? 'bg-ink text-white shadow-[0_30px_60px_-30px_rgba(18,50,74,0.7)]' : 'bg-white text-ink'
                   }`}
                 >
-                  <h3 className="text-lg font-medium leading-snug">{p.title}</h3>
-                  <p className={`mt-1 text-sm ${p.featured ? 'text-white/65' : 'text-ink/55'}`}>{p.description}</p>
+                  <div className="lg:min-h-[4.5rem]">
+                    <h3 className="text-lg font-medium leading-snug">{p.title}</h3>
+                    <p className={`mt-1 text-sm ${p.featured ? 'text-white/65' : 'text-ink/55'}`}>{p.description}</p>
+                  </div>
                   <p className="mt-7 flex items-baseline gap-2">
                     <span className={`text-[2.6rem] font-light leading-none tracking-tight tabular-nums ${p.featured ? 'text-lime' : 'text-deep'}`}>{p.price}</span>
                     {p.unit && <span className={p.featured ? 'text-white/65' : 'text-ink/55'}>{p.unit}</span>}
