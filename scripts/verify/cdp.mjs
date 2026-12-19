@@ -19,7 +19,7 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
   const port = nextPort++;
   const profile = mkdtempSync(join(tmpdir(), 'cdp-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-    '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio', 'about:blank']);
+    '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--hide-scrollbars', '--mute-audio', 'about:blank']);
   let targets;
   for (let i = 0; i < 150 && !targets?.some?.((t) => t.type === 'page'); i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
@@ -44,6 +44,9 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   if (blockUrls.length) await send('Network.setBlockedURLs', { urls: blockUrls });
+  // keep the page "visible" so requestAnimationFrame is not throttled (exit animations depend on it)
+  await send('Page.bringToFront');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Page.navigate', { url });
   const ev = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -59,6 +62,15 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
       const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: fullPage });
       writeFileSync(path, Buffer.from(r.data, 'base64'));
     },
-    async close() { ws.close(); killTree(chrome); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
+    async close() {
+      // Browser.close shuts down every Chrome process (the launcher pid alone can exit before its children)
+      try {
+        const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+        const bws = new WebSocket(webSocketDebuggerUrl);
+        await new Promise((r, j) => { bws.onopen = r; bws.onerror = j; });
+        bws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+        await sleep(500);
+      } catch {}
+      ws.close(); killTree(chrome); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
   };
 }
