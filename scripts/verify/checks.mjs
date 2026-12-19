@@ -124,8 +124,13 @@ export const checks = [
         await p.sleep(200);
         const sel = id === 'booking' ? 'header [data-nav-contact]' : `header nav [data-nav="${id}"]`;
         await p.ev(`document.querySelector('${sel}').click()`);
-        await p.sleep(1400);
-        const top = await p.ev(`document.getElementById('${id}') ? Math.round(document.getElementById('${id}').getBoundingClientRect().top) : null`);
+        // the headless browser can stall a smooth scroll under load: wait up to 6 s for it to land
+        let top = null;
+        for (let k = 0; k < 30; k++) {
+          await p.sleep(200);
+          top = await p.ev(`document.getElementById('${id}') ? Math.round(document.getElementById('${id}').getBoundingClientRect().top) : null`);
+          if (top !== null && top >= 40 && top <= 160) break;
+        }
         if (top === null || top < 40 || top > 160) bad.push(`${id}:${top}`);
       }
       return bad.length ? 'not scrolled into place: ' + bad.join(' ') : true;
@@ -250,6 +255,38 @@ export const checks = [
       await p.sleep(1200);
       const h1b = await p.ev('__t.h1()');
       return h1b && h1b !== h1 ? true : `h1 unchanged: ${h1} -> ${h1b}`;
+    },
+  },
+  {
+    name: 'before-after-keyboard',
+    allowLogs: [/results\/.*\.webp/],
+    async run(p) {
+      await p.ev(`document.getElementById('results')?.scrollIntoView()`);
+      await p.sleep(1000);
+      const has = await p.ev(`!!document.querySelector('#results input[type=range]')`);
+      if (!has) return 'no range slider in #results';
+      const before = await p.ev(`document.querySelector('#results [data-compare]').style.getPropertyValue('--pos')`);
+      await p.ev(`document.querySelector('#results input[type=range]').focus()`);
+      for (let i = 0; i < 10; i++) {
+        await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+        await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+      }
+      await p.sleep(200);
+      const after = await p.ev(`document.querySelector('#results [data-compare]').style.getPropertyValue('--pos')`);
+      return parseFloat(after) < parseFloat(before) ? true : `--pos ${before} -> ${after}`;
+    },
+  },
+  {
+    name: 'pricing-cta',
+    async run(p) {
+      await p.ev(`document.getElementById('pricing')?.scrollIntoView()`);
+      await p.sleep(1000);
+      const btn = await p.ev(`!!document.querySelector('#pricing button')`);
+      if (!btn) return 'no CTA in #pricing';
+      await p.ev(`document.querySelector('#pricing button').click()`);
+      await p.sleep(1500);
+      const top = await p.ev(`Math.round(document.getElementById('booking').getBoundingClientRect().top)`);
+      return top >= 0 && top < 200 ? true : `booking top=${top}`;
     },
   },
 ];
