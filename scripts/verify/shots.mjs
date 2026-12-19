@@ -17,7 +17,7 @@ for (const w of widths) {
   if (full) {
     // trigger whileInView reveals, then return to top
     const h = await p.ev('document.body.scrollHeight');
-    for (let y = 0; y < h; y += 600) { await p.ev(`window.scrollTo(0, ${y})`); await p.sleep(120); }
+    for (let y = 0; y < h; y += 500) { await p.ev(`window.scrollTo({ top: ${y}, behavior: 'instant' })`); await p.sleep(300); }
     await p.ev('window.scrollTo(0, 0)');
     await p.sleep(800);
   }

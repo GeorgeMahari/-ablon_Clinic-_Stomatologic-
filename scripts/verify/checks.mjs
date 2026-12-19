@@ -178,6 +178,8 @@ export const checks = [
   },
   {
     name: 'hero-reduced-motion',
+    // motion's dev-only notice that the user prefers reduced motion — that is exactly what this check emulates
+    allowLogs: [/Reduced Motion enabled on your device/],
     opts: { reducedMotion: true },
     async run(p) {
       await p.sleep(800);
@@ -261,7 +263,6 @@ export const checks = [
   },
   {
     name: 'before-after-keyboard',
-    allowLogs: [/results\/.*\.webp/],
     async run(p) {
       await p.ev(`document.getElementById('results')?.scrollIntoView()`);
       await p.sleep(1000);
@@ -366,6 +367,22 @@ export const checks = [
       if (!(after >= 1 && after < before)) return `search did not filter: ${before} -> ${after} (${name})`;
       const dead = await p.ev(`[...document.querySelectorAll('button:not([disabled]):not([aria-disabled=true])')].filter(b => { const k = Object.keys(b).find(k => k.startsWith('__reactProps$')); return !(k && b[k].onClick) && !(b.type === 'submit' && b.form); }).map(b => (b.textContent.trim() || b.getAttribute('aria-label') || '?').slice(0, 25))`);
       return dead.length ? 'dead admin controls: ' + dead.join(' | ') : true;
+    },
+  },
+  {
+    name: 'no-horizontal-overflow',
+    async run(p) {
+      const bad = [];
+      for (const w of [1440, 1024, 768, 390]) {
+        await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
+        await p.sleep(700);
+        const r = await p.ev(`(() => { const d = document.documentElement; const over = d.scrollWidth - d.clientWidth;
+          if (over <= 1) return null;
+          const el = [...document.querySelectorAll('body *')].find(e => e.getBoundingClientRect().right > d.clientWidth + 1 && getComputedStyle(e).position !== 'fixed');
+          return over + 'px ' + (el ? el.tagName + '.' + String(el.className).slice(0, 50) : ''); })()`);
+        if (r) bad.push(w + ': ' + r);
+      }
+      return bad.length ? bad.join(' | ') : true;
     },
   },
 ];
