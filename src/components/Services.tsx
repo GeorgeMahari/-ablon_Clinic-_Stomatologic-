@@ -1,52 +1,55 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import { SERVICES } from '../constants';
-import { ArrowRight } from 'lucide-react';
+import { Reveal } from './ui/Reveal';
+import { SectionHeading } from './ui/SectionHeading';
 
 interface ServicesProps {
   onServiceClick: (id: string) => void;
 }
 
-export const Services: React.FC<ServicesProps> = ({ onServiceClick }) => {
+export function Services({ onServiceClick }: ServicesProps) {
   return (
-    <section id="services" className="py-24 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Serviciile Noastre</h2>
-          <p className="text-lg text-slate-600">
-            Oferim o gamă completă de tratamente stomatologice moderne, adaptate nevoilor fiecărui pacient.
-          </p>
+    <section id="services" className="bg-mist py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <SectionHeading
+            title="Tratamente complete, sub același acoperiș"
+            lead="De la prevenție la reabilitări complexe, fiecare tratament pornește de la un diagnostic digital și un plan explicat pe înțeles."
+          />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {SERVICES.map((service, index) => (
-            <motion.div
-              key={service.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-white p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all border border-slate-100 group"
-            >
-              <div className="w-16 h-16 rounded-2xl placeholder-box mb-6 group-hover:bg-primary/5 group-hover:border-primary/20 transition-colors">
-                Icon
-              </div>
-              <div className="aspect-video rounded-xl placeholder-box mb-6 text-sm">
-                Imagine serviciu
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-slate-900 mb-3">{service.title}</h3>
-              <p className="text-slate-600 mb-6 line-clamp-2">{service.description}</p>
-              <button
-                onClick={() => onServiceClick(service.id)}
-                className="inline-flex items-center text-primary font-bold hover:text-primary-dark transition-colors"
-              >
-                Vezi detalii
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
-              </button>
-            </motion.div>
+        <ul className="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((s, i) => (
+            <li key={s.id} className={i % 3 === 1 ? 'lg:translate-y-16' : ''}>
+              <Reveal delay={(i % 3) * 0.06}>
+                <button type="button" onClick={() => onServiceClick(s.id)} className="service-item group block w-full text-left">
+                  <span className="block overflow-hidden rounded-[2rem]">
+                    <img
+                      src={s.image}
+                      width={1152}
+                      height={864}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                  </span>
+                  <span className="mt-6 flex items-start justify-between gap-4">
+                    <span>
+                      <span className="block text-2xl font-medium tracking-tight text-ink">{s.title}</span>
+                      <span className="mt-2 block max-w-sm leading-relaxed text-ink/65">{s.description}</span>
+                    </span>
+                    <span className="mt-1 grid size-11 shrink-0 place-items-center rounded-full bg-white text-deep transition-colors duration-200 group-hover:bg-lime group-hover:text-ink">
+                      <ArrowUpRight size={18} strokeWidth={2.25} />
+                    </span>
+                  </span>
+                  <span className="sr-only">Vezi detalii despre {s.title}</span>
+                </button>
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
-};
+}

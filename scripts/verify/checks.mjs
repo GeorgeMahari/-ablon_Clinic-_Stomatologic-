@@ -226,4 +226,30 @@ export const checks = [
       return lines === 3 ? true : `headline has ${lines} lines`;
     },
   },
+  {
+    name: 'about-section',
+    async run(p) {
+      await p.ev(`document.getElementById('about')?.scrollIntoView()`);
+      await p.sleep(1200);
+      const r = await p.ev(`(() => { const a = document.getElementById('about'); if (!a) return 'no #about';
+        const img = a.querySelector('img'); if (!img || !img.complete || !img.naturalWidth) return 'image not loaded';
+        if (!a.querySelector('h2')) return 'no heading'; return true; })()`);
+      return r;
+    },
+  },
+  {
+    name: 'service-links',
+    async run(p) {
+      await p.ev(HELPERS);
+      await p.ev(`__t.click('Vezi detalii', document.getElementById('services'))`);
+      await p.sleep(1200);
+      const h1 = await p.ev('__t.h1()');
+      const links = await p.ev(`[...document.querySelectorAll('[data-other-service]')].length`);
+      if (links < 2) return `only ${links} other-service links`;
+      await p.ev(`document.querySelector('[data-other-service]').click()`);
+      await p.sleep(1200);
+      const h1b = await p.ev('__t.h1()');
+      return h1b && h1b !== h1 ? true : `h1 unchanged: ${h1} -> ${h1b}`;
+    },
+  },
 ];
