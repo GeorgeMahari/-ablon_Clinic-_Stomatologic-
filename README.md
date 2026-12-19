@@ -52,7 +52,7 @@ Blocul `@theme` de la începutul fișierului:
 | `team/` | portrete | 800×1000 |
 | `testimonials/`, `blog/` | avatare și imagini de articol | 240×240, 1200×750 |
 
-Căile sunt cele din `constants.ts`. Până adăugați fotografiile cazurilor, secțiunea Rezultate afișează un spațiu gol cu indicații.
+Căile sunt cele din `constants.ts`. Pentru Rezultate, adăugați câmpurile `before` și `after` fiecărui caz din `RESULTS`. Fără ele, sliderul funcționează cu placeholdere („Fotografie înainte” / „Fotografie după”). Puteți completa și doar una dintre cele două fotografii.
 
 Prompturile folosite pentru imaginile și video-ul demo sunt în `docs/media-prompts.md`. Pentru un video nou, puneți clipul în `media-src/incoming/hero-video.mp4` și rulați `bash scripts/media/process-hero.sh`. Scriptul face bucla fără cusătură, posterul și variantele webm/mp4. Verificarea lor se face cu `bash scripts/media/check-hero.sh`. Ambele scripturi au nevoie de ffmpeg.
 
