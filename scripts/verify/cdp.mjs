@@ -1,0 +1,56 @@
+// Minimal Chrome DevTools Protocol driver (no dependencies).
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let nextPort = 9400 + Math.floor(Math.random() * 400);
+
+export async function openPage(url, { width = 1440, height = 900, reducedMotion = false, blockUrls = [], mobile = width < 768 } = {}) {
+  const port = nextPort++;
+  const profile = mkdtempSync(join(tmpdir(), 'cdp-'));
+  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+    '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars', '--mute-audio', 'about:blank']);
+  let targets;
+  for (let i = 0; i < 50 && !targets; i++) {
+    try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
+  }
+  const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  let id = 0;
+  const pending = new Map();
+  const logs = [];
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m.error ? { error: m.error } : m.result); pending.delete(m.id); }
+    const p = m.params;
+    if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(p.type))
+      logs.push(`console.${p.type}: ` + p.args.map((a) => a.value ?? a.description).join(' ').slice(0, 400));
+    if (m.method === 'Runtime.exceptionThrown') logs.push('exception: ' + (p.exceptionDetails.exception?.description ?? p.exceptionDetails.text));
+    if (m.method === 'Log.entryAdded' && p.entry.level === 'error' && !blockUrls.length) logs.push(`log.error: ${p.entry.text} ${p.entry.url ?? ''}`);
+  };
+  const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await Promise.all(['Runtime.enable', 'Log.enable', 'Page.enable', 'Network.enable'].map((m) => send(m)));
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  if (blockUrls.length) await send('Network.setBlockedURLs', { urls: blockUrls });
+  await send('Page.navigate', { url });
+  const ev = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error('eval failed: ' + (r.exceptionDetails.exception?.description ?? r.exceptionDetails.text));
+    return r.result?.value;
+  };
+  // wait for React to render
+  for (let i = 0; i < 100; i++) { if (await ev(`!!document.querySelector('#root > *')`).catch(() => false)) break; await sleep(150); }
+  await sleep(600);
+  return {
+    ev, sleep, logs, send,
+    async screenshot(path, fullPage = false) {
+      const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: fullPage });
+      writeFileSync(path, Buffer.from(r.data, 'base64'));
+    },
+    async close() { ws.close(); chrome.kill(); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
+  };
+}

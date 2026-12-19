@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "verify": "node scripts/verify/site.mjs",
+    "gen:images": "node scripts/gen/images.mjs",
+    "gen:hero": "node scripts/gen/hero.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
