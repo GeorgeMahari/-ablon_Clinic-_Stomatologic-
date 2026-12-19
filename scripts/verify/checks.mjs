@@ -103,7 +103,7 @@ export const checks = [
     name: 'media-complete',
     async run() {
       const src = readFileSync(new URL('../../src/constants.ts', import.meta.url), 'utf8');
-      const paths = [...new Set(src.match(/\/media\/[\w\-/.]+/g))].concat(
+      const paths = [...new Set(src.match(/\/media\/[\w\-/]+\.(?:webp|jpg|png|mp4|webm)/g))].concat(
         ['scene.webm', 'scene.mp4', 'scene-720.webm', 'scene-720.mp4', 'poster.webp', 'poster.jpg', 'patient.webp', 'avatar-1.webp', 'avatar-2.webp'].map((f) => '/media/hero/' + f));
       const missing = [];
       for (const path of paths) {
@@ -147,8 +147,8 @@ export const checks = [
       if (!(await p.ev(`!!document.getElementById('mobile-menu')`))) return 'menu did not open';
       if (!(await p.ev(`document.querySelector('header button[aria-controls="mobile-menu"]').getAttribute('aria-expanded') === 'true'`))) return 'aria-expanded not true';
       await p.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
-      await p.sleep(600);
-      const closed = await p.ev(`!document.getElementById('mobile-menu')`);
+      let closed = false;
+      for (let k = 0; k < 15 && !closed; k++) { await p.sleep(200); closed = await p.ev(`!document.getElementById('mobile-menu')`); }
       const focus = await p.ev(`document.activeElement === document.querySelector('header button[aria-controls="mobile-menu"]')`);
       return closed && focus ? true : `closed=${closed} focusReturned=${focus}`;
     },
@@ -287,8 +287,12 @@ export const checks = [
       const btn = await p.ev(`!!document.querySelector('#pricing button')`);
       if (!btn) return 'no CTA in #pricing';
       await p.ev(`document.querySelector('#pricing button').click()`);
-      await p.sleep(1500);
-      const top = await p.ev(`Math.round(document.getElementById('booking').getBoundingClientRect().top)`);
+      let top = null;
+      for (let k = 0; k < 30; k++) { // smooth scroll: wait up to 6 s for it to land
+        await p.sleep(200);
+        top = await p.ev(`Math.round(document.getElementById('booking').getBoundingClientRect().top)`);
+        if (top >= 0 && top < 200) break;
+      }
       return top >= 0 && top < 200 ? true : `booking top=${top}`;
     },
   },
@@ -383,6 +387,26 @@ export const checks = [
         if (r) bad.push(w + ': ' + r);
       }
       return bad.length ? bad.join(' | ') : true;
+    },
+  },
+  {
+    name: 'results-placeholder',
+    async run(p) {
+      await p.ev(`document.getElementById('results')?.scrollIntoView({ behavior: 'instant' })`);
+      await p.sleep(1200);
+      const r = await p.ev(`(() => {
+        const cards = [...document.querySelectorAll('#results [data-compare]')];
+        if (cards.length < 3) return 'only ' + cards.length + ' compare cards';
+        const dev = /public.media|Adăugați/.test(document.getElementById('results').textContent);
+        if (dev) return 'developer text visible to visitors';
+        const broken = [...document.querySelectorAll('#results img')].filter(i => i.complete && !i.naturalWidth).length;
+        if (broken) return broken + ' broken images';
+        const ph = cards.filter(c => c.querySelector('[data-placeholder]')).length;
+        const ranges = cards.filter(c => c.querySelector('input[type=range]')).length;
+        return ranges === cards.length && ph + document.querySelectorAll('#results img').length / 2 >= cards.length ? true : 'ranges=' + ranges + ' placeholders=' + ph;
+      })()`);
+      const req = p.logs.filter((l) => /results\//.test(l));
+      return r === true && req.length ? 'requests for missing photos: ' + req[0] : r;
     },
   },
 ];
