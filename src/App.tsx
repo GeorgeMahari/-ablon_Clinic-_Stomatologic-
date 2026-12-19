@@ -2,6 +2,8 @@ import React from 'react';
 import { MotionConfig } from 'motion/react';
 import { ArrowLeft, Settings } from 'lucide-react';
 import { About } from './components/About';
+import { Results } from './components/Results';
+import { Pricing } from './components/Pricing';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
@@ -85,6 +87,8 @@ export default function App() {
             <Hero onCtaClick={handleBookClick} onServicesClick={() => handleNavigate('services')} />
             <About />
             <Services onServiceClick={handleServiceClick} />
+            <Results />
+            <Pricing onBook={handleBookClick} />
             <Team />
             <Testimonials />
             <Blog />

@@ -73,6 +73,9 @@ input, textarea { caret-color: var(--color-deep); }
   text-wrap: balance;
 }
 
+/* ---------- before / after ---------- */
+.compare:has(.compare__range:focus-visible) { outline: 2px solid var(--color-deep); outline-offset: 4px; }
+
 /* ---------- hero ---------- */
 .hero-title {
   font-size: clamp(2.9rem, 5.6vw, 5.25rem);
