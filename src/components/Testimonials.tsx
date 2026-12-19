@@ -1,51 +1,59 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import { Fragment } from 'react';
+import { Star } from 'lucide-react';
 import { TESTIMONIALS } from '../constants';
-import { Quote, Star } from 'lucide-react';
+import { Reveal } from './ui/Reveal';
 
-export const Testimonials: React.FC = () => {
+function Stars({ className = '' }: { className?: string }) {
   return (
-    <section id="testimonials" className="py-24 bg-primary/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Ce Spun Pacienții</h2>
-          <p className="text-lg text-slate-600">
-            Părerea pacienților noștri este cea mai bună confirmare a calității serviciilor oferite.
-          </p>
-        </div>
+    <span className={`flex gap-1 ${className}`} aria-label="5 din 5 stele">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Star key={i} size={16} className="fill-lime text-lime" />
+      ))}
+    </span>
+  );
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {TESTIMONIALS.map((testimonial, index) => (
-            <motion.div
-              key={testimonial.id}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="bg-white p-10 rounded-3xl shadow-sm relative"
-            >
-              <div className="absolute top-6 right-8 text-primary/10">
-                <Quote size={48} />
-              </div>
-              <div className="flex space-x-1 mb-6">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} size={16} className="fill-amber-400 text-amber-400" />
-                ))}
-              </div>
-              <p className="text-slate-700 italic mb-8 leading-relaxed">"{testimonial.text}"</p>
-              <div className="flex items-center">
-                <div className="w-12 h-12 rounded-full placeholder-box text-[8px] mr-4">
-                  Poza
-                </div>
-                <div>
-                  <p className="font-bold text-slate-900">{testimonial.author}</p>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Pacient</p>
-                </div>
-              </div>
-            </motion.div>
+export function Testimonials() {
+  const [first, ...rest] = TESTIMONIALS;
+  return (
+    <section id="testimonials" className="bg-ink py-24 text-white lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-16 px-5 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+        <Reveal>
+          <figure>
+            <Stars />
+            <blockquote className="mt-8 text-[clamp(1.75rem,3.2vw,2.75rem)] font-light leading-[1.2] tracking-tight">
+              „{first.text}”
+            </blockquote>
+            <figcaption className="mt-10 flex items-center gap-4">
+              <img src={first.avatar} width={240} height={240} alt="" loading="lazy" className="size-14 rounded-full object-cover" />
+              <span>
+                <span className="block font-semibold">{first.author}</span>
+                <span className="block text-sm text-white/60">{first.treatment}</span>
+              </span>
+            </figcaption>
+          </figure>
+        </Reveal>
+
+        <div className="flex flex-col gap-6 lg:pt-4">
+          {rest.map((t, i) => (
+            <Fragment key={t.id}>
+              <Reveal delay={0.08 * (i + 1)}>
+                <figure className="rounded-[2rem] bg-white/[0.06] p-7">
+                  <Stars />
+                  <blockquote className="mt-5 text-lg leading-relaxed text-white/85">„{t.text}”</blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <img src={t.avatar} width={240} height={240} alt="" loading="lazy" className="size-11 rounded-full object-cover" />
+                    <span>
+                      <span className="block font-semibold">{t.author}</span>
+                      <span className="block text-sm text-white/60">{t.treatment}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            </Fragment>
           ))}
         </div>
       </div>
     </section>
   );
-};
+}
