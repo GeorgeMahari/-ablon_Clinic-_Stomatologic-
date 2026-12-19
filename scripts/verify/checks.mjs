@@ -289,4 +289,22 @@ export const checks = [
       return top >= 0 && top < 200 ? true : `booking top=${top}`;
     },
   },
+  {
+    name: 'no-dead-controls',
+    async run(p) {
+      await p.sleep(800);
+      const dead = await p.ev(`(() => {
+        const out = [];
+        document.querySelectorAll('a[href="#"], a:not([href])').forEach(a => out.push('a: ' + a.textContent.trim().slice(0, 30)));
+        document.querySelectorAll('button').forEach(b => {
+          if (b.type === 'submit' && b.form) return;
+          const key = Object.keys(b).find(k => k.startsWith('__reactProps$'));
+          const props = key ? b[key] : {};
+          if (!props.onClick) out.push('button: ' + (b.textContent.trim() || b.getAttribute('aria-label') || '?').slice(0, 30));
+        });
+        return out;
+      })()`);
+      return dead.length ? `${dead.length} dead controls: ` + dead.join(' | ') : true;
+    },
+  },
 ];
