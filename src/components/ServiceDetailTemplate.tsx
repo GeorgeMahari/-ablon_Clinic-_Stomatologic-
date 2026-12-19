@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITE } from '../constants';
 import { motion } from 'motion/react';
 import { Service } from '../types';
 import { CheckCircle2, HelpCircle, ArrowLeft, Calendar } from 'lucide-react';
@@ -100,7 +101,7 @@ export const ServiceDetailTemplate: React.FC<ServiceDetailTemplateProps> = ({ se
                   </div>
                   <div>
                     <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Sună-ne</p>
-                    <p className="font-bold">Telefon clinică</p>
+                    <p className="font-bold">{SITE.phone}</p>
                   </div>
                 </div>
               </div>

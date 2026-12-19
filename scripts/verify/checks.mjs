@@ -80,4 +80,18 @@ export const checks = [
       return (await p.ev(`!!document.getElementById('home')`)) ? true : 'did not return home';
     },
   },
+  {
+    name: 'font-manrope',
+    async run(p) {
+      const ok = await p.ev(`document.fonts.ready.then(() => document.fonts.check('300 48px Manrope') && getComputedStyle(document.querySelector('h1')).fontFamily.includes('Manrope'))`);
+      return ok ? true : 'Manrope not loaded or not used on h1';
+    },
+  },
+  {
+    name: 'demo-content',
+    async run(p) {
+      const bad = await p.ev(`['Nume serviciu', 'Titlu articol', 'Nume Dentist', 'Titlu principal clinică', 'Logo Clinică', 'placeholder'].filter(s => document.body.innerText.includes(s))`);
+      return bad.length ? 'placeholder text still shown: ' + bad.join(', ') : true;
+    },
+  },
 ];

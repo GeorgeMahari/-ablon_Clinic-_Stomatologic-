@@ -1,4 +1,5 @@
 import React from 'react';
+import { SITE } from '../constants';
 import { Facebook, Instagram, Youtube, ArrowUp } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -13,12 +14,12 @@ export const Footer: React.FC = () => {
           <div>
             <div className="flex items-center mb-6">
               <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl mr-2">
-                L
+                {SITE.logoLetter}
               </div>
-              <span className="text-xl font-serif font-bold tracking-tight">Logo Clinică</span>
+              <span className="text-xl font-serif font-bold tracking-tight">{SITE.clinicName}</span>
             </div>
             <p className="text-slate-400 leading-relaxed mb-8">
-              Descriere scurtă clinică - viziunea noastră despre sănătatea orală și angajamentul față de pacienți.
+              {SITE.lead}
             </p>
             <div className="flex space-x-4">
               {[Facebook, Instagram, Youtube].map((Icon, i) => (
@@ -55,23 +56,23 @@ export const Footer: React.FC = () => {
             <h4 className="text-lg font-bold mb-6">Contact</h4>
             <ul className="space-y-4 text-slate-400">
               <li className="flex items-start">
-                <span className="font-bold text-white mr-2">A:</span> Adresă clinică
+                <span className="font-bold text-white mr-2">A:</span> {SITE.address}
               </li>
               <li className="flex items-start">
-                <span className="font-bold text-white mr-2">T:</span> Telefon clinică
+                <span className="font-bold text-white mr-2">T:</span> {SITE.phone}
               </li>
               <li className="flex items-start">
-                <span className="font-bold text-white mr-2">E:</span> Email clinică
+                <span className="font-bold text-white mr-2">E:</span> {SITE.email}
               </li>
               <li className="flex items-start">
-                <span className="font-bold text-white mr-2">P:</span> Program clinică
+                <span className="font-bold text-white mr-2">P:</span> {SITE.hours}
               </li>
             </ul>
           </div>
         </div>
 
         <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500">
-          <p>© 2026 Schiță Stomatologie Web. Toate drepturile rezervate.</p>
+          <p>© {new Date().getFullYear()} {SITE.clinicName}. Toate drepturile rezervate.</p>
           <div className="mt-4 md:mt-0 flex items-center space-x-6">
             <a href="#" className="hover:text-white transition-colors">Politica de Confidențialitate</a>
             <a href="#" className="hover:text-white transition-colors">Termeni și Condiții</a>

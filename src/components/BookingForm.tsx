@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Send, Phone, Mail, MapPin } from 'lucide-react';
-import { SERVICES, TEAM } from '../constants';
+import { SERVICES, TEAM, SITE } from '../constants';
 import { CustomDropdown } from './CustomDropdown';
 
 export const BookingForm: React.FC = () => {
@@ -53,7 +53,7 @@ export const BookingForm: React.FC = () => {
                       <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
                         Telefon
                       </p>
-                      <p className="text-xl font-bold">Telefon clinică</p>
+                      <p className="text-xl font-bold">{SITE.phone}</p>
                     </div>
                   </div>
 
@@ -65,7 +65,7 @@ export const BookingForm: React.FC = () => {
                       <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
                         Email
                       </p>
-                      <p className="text-xl font-bold">Email clinică</p>
+                      <p className="text-xl font-bold">{SITE.email}</p>
                     </div>
                   </div>
 
@@ -77,7 +77,7 @@ export const BookingForm: React.FC = () => {
                       <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
                         Adresă
                       </p>
-                      <p className="text-xl font-bold">Adresă clinică</p>
+                      <p className="text-xl font-bold">{SITE.address}</p>
                     </div>
                   </div>
                 </div>
@@ -87,7 +87,7 @@ export const BookingForm: React.FC = () => {
                 <p className="text-sm opacity-60 font-bold uppercase tracking-widest mb-4">
                   Program Clinică
                 </p>
-                <p className="text-lg font-bold">Program clinică</p>
+                <p className="text-lg font-bold">{SITE.hours}</p>
               </div>
             </div>
 

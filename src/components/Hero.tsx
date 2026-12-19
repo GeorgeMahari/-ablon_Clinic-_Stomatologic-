@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Calendar, ArrowRight, Phone } from 'lucide-react';
+import { SITE } from '../constants';
 
 interface HeroProps {
   onCtaClick: () => void;
@@ -23,13 +24,13 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onServicesClick }) => {
           >
             <div className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-bold mb-6">
               <span className="mr-2">✨</span>
-              Schiță Stomatologie Web
+              {SITE.clinicName}
             </div>
             <h1 className="text-5xl lg:text-7xl font-serif font-bold text-slate-900 leading-tight mb-6">
-              Titlu principal clinică
+              {SITE.headline.join(' ')}
             </h1>
             <p className="text-xl text-slate-600 mb-10 leading-relaxed max-w-xl">
-              Descriere scurtă clinică - un text convingător care explică viziunea și calitatea serviciilor oferite pacienților noștri.
+              {SITE.lead}
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <button
@@ -80,7 +81,7 @@ export const Hero: React.FC<HeroProps> = ({ onCtaClick, onServicesClick }) => {
                 </div>
                 <div>
                   <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Urgențe</p>
-                  <p className="font-bold text-slate-900">Telefon clinică</p>
+                  <p className="font-bold text-slate-900">{SITE.phone}</p>
                 </div>
               </div>
               <p className="text-sm text-slate-600">Suntem aici pentru tine 24/7 în caz de urgențe stomatologice.</p>

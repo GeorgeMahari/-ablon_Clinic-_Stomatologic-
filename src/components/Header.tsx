@@ -1,6 +1,7 @@
 import React from 'react';
 import { Menu, X, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { SITE } from '../constants';
 
 interface HeaderProps {
   onNavigate: (page: string) => void;
@@ -28,9 +29,9 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
             onClick={() => onNavigate('home')}
           >
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl mr-2">
-              L
+              {SITE.logoLetter}
             </div>
-            <span className="text-xl font-serif font-bold tracking-tight">Logo Clinică</span>
+            <span className="text-xl font-serif font-bold tracking-tight">{SITE.clinicName}</span>
           </div>
 
           {/* Desktop Nav */}
