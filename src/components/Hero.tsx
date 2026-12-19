@@ -34,7 +34,7 @@ export function Hero({ onCtaClick, onServicesClick }: HeroProps) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
       >
-        <HeroScene className="bottom-0 left-[50%] h-full lg:left-[72%] lg:h-[90%]" />
+        <HeroScene className="bottom-0 left-[50%] h-full lg:left-[80%] lg:h-[84%] xl:left-[72%] xl:h-[90%]" />
       </motion.div>
 
       <div className="relative mx-auto -mt-40 h-72 max-w-7xl px-5 sm:px-8 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[34%]">
