@@ -62,7 +62,7 @@ export default function App() {
 
   if (currentView === 'admin') {
     return (
-      <>
+      <MotionConfig reducedMotion="user">
         <AdminDashboard onNewBooking={handleBookClick} />
         <button
           type="button"
@@ -72,7 +72,7 @@ export default function App() {
           <ArrowLeft size={18} />
           Înapoi la Site
         </button>
-      </>
+      </MotionConfig>
     );
   }
 
