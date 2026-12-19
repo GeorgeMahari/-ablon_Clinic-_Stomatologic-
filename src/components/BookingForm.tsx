@@ -1,207 +1,123 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { Send, Phone, Mail, MapPin } from 'lucide-react';
-import { SERVICES, TEAM, SITE } from '../constants';
+import { FormEvent, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowUpRight, CheckCircle2, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { SERVICES, SITE, TEAM } from '../constants';
 import { CustomDropdown } from './CustomDropdown';
+import { Reveal } from './ui/Reveal';
 
-export const BookingForm: React.FC = () => {
-  const [formData, setFormData] = React.useState({
-    name: '',
-    phone: '',
-    email: '',
-    service: '',
-    doctor: '',
-    message: '',
-  });
+const EMPTY = { name: '', phone: '', email: '', service: '', doctor: '', message: '' };
 
-  const [error, setError] = React.useState('');
+export function BookingForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [tried, setTried] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const set = (k: keyof typeof EMPTY) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const missing = !form.service || !form.doctor;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!formData.service || !formData.doctor) {
-      setError('Selectează serviciul și medicul.');
-      return;
-    }
-    setError('');
-    alert('Programare trimisă cu succes! (Placeholder)');
-    console.log(formData);
+    setTried(true);
+    if (missing) return;
+    // DEMO — conectați aici trimiterea reală (email, CRM sau API-ul clinicii).
+    setSentTo(form.name.split(' ')[0] || form.name);
+    setForm(EMPTY);
+    setTried(false);
   };
 
+  const contacts = [
+    { Icon: Phone, label: 'Telefon', value: SITE.phone, href: `tel:${SITE.phone.replace(/\s/g, '')}` },
+    { Icon: Mail, label: 'Email', value: SITE.email, href: `mailto:${SITE.email}` },
+    { Icon: MapPin, label: 'Adresă', value: SITE.address },
+    { Icon: Clock, label: 'Program', value: SITE.hours },
+  ];
+
   return (
-    <section id="booking" className="py-24 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-[40px] shadow-2xl overflow-hidden border border-slate-100">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            
-            {/* Contact Info */}
-            <div className="bg-primary p-12 lg:p-20 text-white flex flex-col justify-between">
-              <div>
-                <h2 className="text-4xl font-serif font-bold mb-8">
-                  Programează-te Online
-                </h2>
-
-                <p className="text-accent/80 text-lg mb-12 leading-relaxed">
-                  Completează formularul și te vom contacta în cel mai scurt timp pentru a confirma programarea ta.
-                </p>
-
-                <div className="space-y-8">
-                  <div className="flex items-center">
-                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mr-6">
-                      <Phone size={24} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
-                        Telefon
-                      </p>
-                      <p className="text-xl font-bold">{SITE.phone}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center">
-                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mr-6">
-                      <Mail size={24} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
-                        Email
-                      </p>
-                      <p className="text-xl font-bold">{SITE.email}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center">
-                    <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mr-6">
-                      <MapPin size={24} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold uppercase tracking-widest opacity-60 mb-1">
-                        Adresă
-                      </p>
-                      <p className="text-xl font-bold">{SITE.address}</p>
-                    </div>
-                  </div>
+    <section id="booking" className="bg-mist py-24 lg:py-36">
+      <div className="mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-20">
+        <Reveal>
+          <h2 className="section-title text-ink">Programează o consultație</h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-ink/65">
+            Lasă-ne datele tale și te sunăm în aceeași zi lucrătoare ca să stabilim ora potrivită.
+          </p>
+          <dl className="mt-12 space-y-6">
+            {contacts.map(({ Icon, label, value, href }) => (
+              <div key={label} className="flex items-start gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-deep">
+                  <Icon size={19} />
+                </span>
+                <div>
+                  <dt className="text-sm text-ink/55">{label}</dt>
+                  <dd className="mt-0.5 text-lg font-medium text-ink">
+                    {href ? <a href={href} className="hover:text-deep">{value}</a> : value}
+                  </dd>
                 </div>
               </div>
+            ))}
+          </dl>
+        </Reveal>
 
-              <div className="mt-16 pt-12 border-t border-white/10">
-                <p className="text-sm opacity-60 font-bold uppercase tracking-widest mb-4">
-                  Program Clinică
-                </p>
-                <p className="text-lg font-bold">{SITE.hours}</p>
-              </div>
-            </div>
-
-            {/* Form */}
-            <div className="p-12 lg:p-20">
-              <form onSubmit={handleSubmit} className="space-y-6">
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">
-                      Nume Complet
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Nume Prenume"
-                      className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">
-                      Telefon
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="07xx xxx xxx"
-                      className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="email@exemplu.com"
-                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                  />
-                </div>
-
-                {/* Custom Dropdowns */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <CustomDropdown
-                    label="Serviciu"
-                    options={SERVICES}
-                    value={formData.service}
-                    onChange={(value) =>
-                      setFormData({ ...formData, service: value })
-                    }
-                    placeholder="Selectează serviciu"
-                    required
-                    displayField="title"
-                  />
-
-                  <CustomDropdown
-                    label="Medic"
-                    options={TEAM}
-                    value={formData.doctor}
-                    onChange={(value) =>
-                      setFormData({ ...formData, doctor: value })
-                    }
-                    placeholder="Selectează medic"
-                    required
-                    displayField="name"
-                  />
-                </div>
-                {error && (!formData.service || !formData.doctor) && (
-                  <p role="alert" className="-mt-2 text-sm font-medium text-rose-600">
-                    {error}
-                  </p>
-                )}
-
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Mesaj (Opțional)
-                  </label>
-                  <textarea
-                    rows={4}
-                    placeholder="Cum te putem ajuta?"
-                    className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-lg hover:bg-slate-800 transition-all flex items-center justify-center shadow-xl"
+        <Reveal delay={0.08}>
+          <div className="rounded-[2.5rem] bg-white p-7 shadow-[0_40px_80px_-50px_rgba(18,50,74,0.45)] sm:p-10">
+            <AnimatePresence>
+              {sentTo && (
+                <motion.div
+                  role="status"
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="mb-8 flex items-start gap-3 rounded-2xl bg-lime/40 p-5 text-ink"
                 >
-                  <Send className="mr-2" size={20} />
-                  Trimite programarea
-                </button>
+                  <CheckCircle2 className="mt-0.5 shrink-0 text-deep" size={22} />
+                  <p>
+                    <strong className="font-semibold">Mulțumim, {sentTo}!</strong> Am primit cererea ta și te contactăm curând pentru confirmare.
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-              </form>
-            </div>
+            <form onSubmit={handleSubmit} noValidate={false} className="grid gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <span className="field-label">Nume complet</span>
+                  <input className="field" type="text" required autoComplete="name" placeholder="Nume Prenume" value={form.name} onChange={(e) => set('name')(e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="field-label">Telefon</span>
+                  <input className="field" type="tel" required autoComplete="tel" placeholder="07xx xxx xxx" value={form.phone} onChange={(e) => set('phone')(e.target.value)} />
+                </label>
+              </div>
+              <label className="block">
+                <span className="field-label">Email</span>
+                <input className="field" type="email" required autoComplete="email" placeholder="email@exemplu.ro" value={form.email} onChange={(e) => set('email')(e.target.value)} />
+              </label>
 
+              <div className="grid gap-5 sm:grid-cols-2">
+                <CustomDropdown label="Serviciu" options={SERVICES} value={form.service} onChange={set('service')} placeholder="Selectează serviciul" required invalid={tried && !form.service} displayField="title" />
+                <CustomDropdown label="Medic" options={TEAM} value={form.doctor} onChange={set('doctor')} placeholder="Selectează medicul" required invalid={tried && !form.doctor} displayField="name" />
+              </div>
+              {tried && missing && (
+                <p role="alert" className="-mt-2 text-sm font-medium text-rose-700">
+                  Selectează serviciul și medicul.
+                </p>
+              )}
+
+              <label className="block">
+                <span className="field-label">
+                  Mesaj <span className="font-normal text-ink/45">(opțional)</span>
+                </span>
+                <textarea className="field resize-none" rows={4} placeholder="Cum te putem ajuta?" value={form.message} onChange={(e) => set('message')(e.target.value)} />
+              </label>
+
+              <button type="submit" className="pill-cta mt-2 justify-between bg-ink text-white sm:justify-self-start">
+                Trimite cererea
+                <span className="pill-cta__icon">
+                  <ArrowUpRight size={18} strokeWidth={2.25} />
+                </span>
+              </button>
+            </form>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
-};
+}
