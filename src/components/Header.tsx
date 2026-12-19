@@ -97,7 +97,7 @@ export function Header({ onNavigate }: HeaderProps) {
             type="button"
             data-nav-contact
             onClick={() => go('booking')}
-            className={`pill-cta !py-1.5 !pl-5 text-[0.95rem] ${dark ? '!bg-deep !text-white' : ''}`}
+            className={`pill-cta hidden !py-1.5 !pl-5 text-[0.95rem] sm:inline-flex ${dark ? '!bg-deep !text-white' : ''}`}
           >
             Contact
             <span className="pill-cta__icon !size-8">
@@ -142,6 +142,12 @@ export function Header({ onNavigate }: HeaderProps) {
                 </li>
               ))}
             </ul>
+            <button type="button" onClick={() => go('booking')} className="pill-cta mx-auto mt-4 w-full max-w-7xl justify-between !bg-ink !text-white">
+              Programează o consultație
+              <span className="pill-cta__icon">
+                <ArrowUpRight size={18} strokeWidth={2.25} />
+              </span>
+            </button>
           </motion.nav>
         )}
       </AnimatePresence>
