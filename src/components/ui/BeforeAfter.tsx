@@ -12,9 +12,18 @@ interface BeforeAfterProps {
  */
 export function BeforeAfter({ before, after, alt }: BeforeAfterProps) {
   const [pos, setPos] = useState(50);
+  const [missing, setMissing] = useState(false);
+  if (missing) {
+    // template state until the clinic adds its own case photos
+    return (
+      <div className="grid aspect-[4/3] place-items-center rounded-[2rem] bg-mist p-8 text-center text-sm text-ink/55">
+        Adăugați fotografiile cazului în public/media/results
+      </div>
+    );
+  }
   return (
     <div data-compare className="compare group relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-mist" style={{ ['--pos' as string]: `${pos}%` }}>
-      <img src={before} width={1000} height={750} alt={`${alt} — înainte`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={before} width={1000} height={750} alt={`${alt} — înainte`} loading="lazy" decoding="async" onError={() => setMissing(true)} className="absolute inset-0 h-full w-full object-cover" />
       <img
         src={after}
         width={1000}
@@ -22,6 +31,7 @@ export function BeforeAfter({ before, after, alt }: BeforeAfterProps) {
         alt={`${alt} — după`}
         loading="lazy"
         decoding="async"
+        onError={() => setMissing(true)}
         className="absolute inset-0 h-full w-full object-cover [clip-path:inset(0_0_0_var(--pos))]"
       />
       <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">Înainte</span>
