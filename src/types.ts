@@ -13,6 +13,8 @@ export interface SiteInfo {
   address: string;
   hours: string;
   socials: { facebook: string; instagram: string; youtube: string };
+  /** Linkurile apar în subsol doar dacă sunt completate. */
+  legal?: { privacy?: string; terms?: string };
 }
 
 export interface AboutInfo {

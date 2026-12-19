@@ -106,7 +106,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer />
+      <Footer onNavigate={handleNavigate} onServiceClick={handleServiceClick} />
       <AIChatbot />
 
       {/* Admin Access Button (Hidden/Small for Demo) */}
