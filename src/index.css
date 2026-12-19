@@ -64,15 +64,6 @@
 html { scrollbar-color: color-mix(in oklab, var(--color-deep) 55%, white) var(--color-mist); accent-color: var(--color-deep); }
 input, textarea { caret-color: var(--color-deep); }
 
-/* ---------- section type ---------- */
-.section-title {
-  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
-  font-weight: 300;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
 /* ---------- before / after ---------- */
 .compare:has(.compare__range:focus-visible) { outline: 2px solid var(--color-deep); outline-offset: 4px; }
 
@@ -98,6 +89,17 @@ input, textarea { caret-color: var(--color-deep); }
   transform: translateX(var(--scene-shift, -73%));
   translate: var(--px, 0) var(--py, 0);
   transition: translate 600ms var(--ease-out);
+}
+
+/* component classes live in a layer so utilities (bg-ink, mt-8, …) can override them */
+@layer components {
+/* ---------- section type ---------- */
+.section-title {
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .pill-cta {
@@ -135,6 +137,22 @@ input, textarea { caret-color: var(--color-deep); }
   .pill-cta:hover { box-shadow: 0 16px 36px -12px rgba(18, 50, 74, 0.45); }
   .pill-cta:hover .pill-cta__icon { rotate: 45deg; }
   .link-soft:hover { text-decoration-color: #fff; }
+}
+
+.field {
+  width: 100%;
+  border-radius: 1rem;
+  background: var(--color-mist);
+  border: 1px solid transparent;
+  padding: 0.95rem 1.25rem;
+  color: var(--color-ink);
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.field::placeholder { color: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.field:focus { outline: none; background: #fff; border-color: var(--color-deep); }
+.field:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-deep) 18%, transparent); }
+.field--invalid, .field:user-invalid { border-color: #be123c; }
+.field-label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--color-ink); }
 }
 
 /* slow ambient float, on the independent `translate` property so it composes with motion's transforms */
