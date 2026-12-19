@@ -64,6 +64,15 @@
 html { scrollbar-color: color-mix(in oklab, var(--color-deep) 55%, white) var(--color-mist); accent-color: var(--color-deep); }
 input, textarea { caret-color: var(--color-deep); }
 
+/* ---------- section type ---------- */
+.section-title {
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
 /* ---------- hero ---------- */
 .hero-title {
   font-size: clamp(2.9rem, 5.6vw, 5.25rem);

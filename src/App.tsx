@@ -1,5 +1,7 @@
 import React from 'react';
 import { MotionConfig } from 'motion/react';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { About } from './components/About';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
@@ -60,11 +62,13 @@ export default function App() {
     return (
       <>
         <AdminDashboard />
-        <button 
+        <button
+          type="button"
           onClick={() => setCurrentView('home')}
-          className="fixed bottom-8 left-8 bg-slate-900 text-white px-6 py-3 rounded-xl font-bold shadow-2xl z-50 hover:bg-slate-800 transition-all"
+          className="fixed bottom-8 left-8 z-50 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-white shadow-2xl transition-colors hover:bg-deep"
         >
-          ← Înapoi la Site
+          <ArrowLeft size={18} />
+          Înapoi la Site
         </button>
       </>
     );
@@ -79,6 +83,7 @@ export default function App() {
         {currentView === 'home' ? (
           <>
             <Hero onCtaClick={handleBookClick} onServicesClick={() => handleNavigate('services')} />
+            <About />
             <Services onServiceClick={handleServiceClick} />
             <Team />
             <Testimonials />
@@ -91,6 +96,7 @@ export default function App() {
               service={selectedService} 
               onBack={() => handleNavigate('services')}
               onBook={handleBookClick}
+              onSelect={handleServiceClick}
             />
           )
         )}
@@ -100,12 +106,14 @@ export default function App() {
       <AIChatbot />
 
       {/* Admin Access Button (Hidden/Small for Demo) */}
-      <button 
+      <button
+        type="button"
         onClick={() => setCurrentView('admin')}
-        className="fixed bottom-8 left-8 w-10 h-10 bg-slate-200 text-slate-400 rounded-full flex items-center justify-center hover:bg-slate-300 hover:text-slate-600 transition-all z-40 opacity-20 hover:opacity-100"
+        className="fixed bottom-8 left-8 z-40 grid size-10 place-items-center rounded-full bg-white/70 text-ink/50 opacity-40 shadow-md backdrop-blur transition-opacity hover:opacity-100 focus-visible:opacity-100"
         title="Admin Dashboard"
+        aria-label="Admin Dashboard (demo)"
       >
-        ⚙️
+        <Settings size={18} />
       </button>
     </div>
     </MotionConfig>
