@@ -9,6 +9,8 @@
   --color-deep: #4d95ca;
   --color-mist: #eaf5fc;
   --color-lime: #d9f36a;
+  --color-hero: #81b9d8; /* măsurat din fundalul video-ului eroului: trebuie să rămână identic */
+  --color-ink: #12324a;
 
   /* alias-uri păstrate pentru componentele existente */
   --color-primary: #4d95ca;
@@ -25,7 +27,7 @@
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: linear(0, 0.25 7%, 0.9 20%, 1.08 30%, 1.02 42%, 0.99 55%, 1);
-  --text-soft: rgba(255, 255, 255, 0.82);
+  --text-soft: rgba(255, 255, 255, 0.92);
 }
 
 @layer base {
@@ -56,6 +58,77 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- browser surfaces ---------- */
+::selection { background: var(--color-lime); color: var(--color-ink); }
+html { scrollbar-color: color-mix(in oklab, var(--color-deep) 55%, white) var(--color-mist); accent-color: var(--color-deep); }
+input, textarea { caret-color: var(--color-deep); }
+
+/* ---------- hero ---------- */
+.hero-title {
+  font-size: clamp(2.9rem, 5.6vw, 5.25rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(18, 50, 74, 0.12);
+}
+
+.hero-scene {
+  position: absolute;
+  aspect-ratio: 1472 / 768;
+  /* the scene's own background is --color-hero; fade its empty left side into the section */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to bottom, transparent 0%, #000 14%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to bottom, transparent 0%, #000 14%);
+  mask-composite: intersect;
+  /* placement uses transform (the tooth sits at the anchor point); parallax uses the independent translate */
+  transform: translateX(var(--scene-shift, -73%));
+  translate: var(--px, 0) var(--py, 0);
+  transition: translate 600ms var(--ease-out);
+}
+
+.pill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 10px 30px -12px rgba(18, 50, 74, 0.35);
+  transition: transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.pill-cta:active { transform: scale(0.97); }
+.pill-cta__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+.link-soft {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pill-cta:hover { box-shadow: 0 16px 36px -12px rgba(18, 50, 74, 0.45); }
+  .pill-cta:hover .pill-cta__icon { rotate: 45deg; }
+  .link-soft:hover { text-decoration-color: #fff; }
+}
+
+/* slow ambient float, on the independent `translate` property so it composes with motion's transforms */
+@keyframes float-y { from { translate: 0 0; } to { translate: 0 -9px; } }
+.float-slow { animation: float-y 6.5s var(--ease-in-out) infinite alternate; }
+.float-slower { animation: float-y 8.5s var(--ease-in-out) -3s infinite alternate; }
 
 .placeholder-box {
   @apply bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-medium rounded-lg;
