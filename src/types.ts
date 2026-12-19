@@ -73,7 +73,8 @@ export interface PricingItem {
 export interface ResultCase {
   id: string;
   title: string;
-  before: string;
-  after: string;
+  /** Calea fotografiei; lăsați gol pentru placeholder. */
+  before?: string;
+  after?: string;
   note: string;
 }

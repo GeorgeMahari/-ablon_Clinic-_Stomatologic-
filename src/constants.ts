@@ -126,8 +126,10 @@ export const PRICING: PricingItem[] = [
 ];
 
 // DEMO — înlocuiți cu cazurile clinicii (cu acordul pacienților)
+// Fotografiile cazurilor: adăugați before: '/media/results/<id>-before.webp' și after: '/media/results/<id>-after.webp'.
+// Până atunci, sliderul afișează placeholdere.
 export const RESULTS: ResultCase[] = [
-  { id: 'fatete', title: 'Fațete ceramice', before: '/media/results/fatete-before.webp', after: '/media/results/fatete-after.webp', note: '8 fațete, 2 vizite' },
-  { id: 'albire', title: 'Albire profesională', before: '/media/results/albire-before.webp', after: '/media/results/albire-after.webp', note: '1 ședință în cabinet' },
-  { id: 'ortodontie', title: 'Aliniere cu gutiere', before: '/media/results/ortodontie-before.webp', after: '/media/results/ortodontie-after.webp', note: '11 luni de tratament' },
+  { id: 'fatete', title: 'Fațete ceramice', note: '8 fațete, 2 vizite' },
+  { id: 'albire', title: 'Albire profesională', note: '1 ședință în cabinet' },
+  { id: 'ortodontie', title: 'Aliniere cu gutiere', note: '11 luni de tratament' },
 ];
