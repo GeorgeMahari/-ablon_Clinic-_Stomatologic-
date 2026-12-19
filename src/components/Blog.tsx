@@ -1,54 +1,48 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import { Fragment } from 'react';
 import { BLOG_POSTS } from '../constants';
-import { Calendar, ArrowRight } from 'lucide-react';
+import { Reveal } from './ui/Reveal';
+import { SectionHeading } from './ui/SectionHeading';
 
-export const Blog: React.FC = () => {
+export function Blog() {
+  const [lead, ...rest] = BLOG_POSTS;
   return (
-    <section id="blog" className="py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
-          <div className="max-w-2xl">
-            <h2 className="text-4xl font-serif font-bold text-slate-900 mb-4">Blog Stomatologic</h2>
-            <p className="text-lg text-slate-600">
-              Sfaturi utile și noutăți din lumea stomatologiei pentru a-ți menține zâmbetul sănătos.
-            </p>
-          </div>
-          <button className="mt-8 md:mt-0 inline-flex items-center text-primary font-bold hover:underline">
-            Vezi toate articolele
-            <ArrowRight className="ml-2" size={20} />
-          </button>
-        </div>
+    <section id="blog" className="bg-white py-24 lg:py-36">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading title="Sfaturi de la medicii noștri" lead="Răspunsuri scurte și sincere la întrebările pe care ni le pun cel mai des pacienții." />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {BLOG_POSTS.map((post, index) => (
-            <motion.article
-              key={post.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group cursor-pointer"
-            >
-              <div className="aspect-16/10 rounded-3xl placeholder-box mb-6 overflow-hidden group-hover:shadow-xl transition-all">
-                Imagine articole
-              </div>
-              <div className="flex items-center text-slate-400 text-sm mb-3">
-                <Calendar size={16} className="mr-2" />
-                {post.date}
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-slate-900 mb-3 group-hover:text-primary transition-colors">
-                {post.title}
-              </h3>
-              <p className="text-slate-600 mb-6 line-clamp-2">{post.excerpt}</p>
-              <button className="inline-flex items-center text-slate-900 font-bold group-hover:text-primary transition-colors">
-                Citește mai mult
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
-              </button>
-            </motion.article>
-          ))}
+        <div className="mt-16 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+          <Reveal>
+            <article>
+              <img src={lead.image} width={1200} height={750} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full rounded-[2rem] object-cover" />
+              <p className="mt-6 text-sm text-ink/55">
+                <span className="font-semibold text-deep">{lead.category}</span> · <time>{lead.date}</time>
+              </p>
+              <h3 className="mt-3 text-3xl font-light leading-tight tracking-tight text-ink">{lead.title}</h3>
+              <p className="mt-3 max-w-xl text-lg leading-relaxed text-ink/65">{lead.excerpt}</p>
+            </article>
+          </Reveal>
+
+          <ul className="flex flex-col divide-y divide-ink/10">
+            {rest.map((post, i) => (
+              <Fragment key={post.id}>
+                <li className="py-6 first:pt-0">
+                  <Reveal delay={0.06 * (i + 1)}>
+                    <article className="grid grid-cols-[8.5rem_1fr] items-center gap-5 sm:grid-cols-[11rem_1fr]">
+                      <img src={post.image} width={1200} height={750} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                      <div>
+                        <p className="text-sm text-ink/55">
+                          <span className="font-semibold text-deep">{post.category}</span> · <time>{post.date}</time>
+                        </p>
+                        <h3 className="mt-2 text-lg font-medium leading-snug tracking-tight text-ink">{post.title}</h3>
+                      </div>
+                    </article>
+                  </Reveal>
+                </li>
+              </Fragment>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
   );
-};
+}
