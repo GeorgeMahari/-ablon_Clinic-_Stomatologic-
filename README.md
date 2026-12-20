@@ -54,7 +54,11 @@ Blocul `@theme` de la începutul fișierului:
 
 Căile sunt cele din `constants.ts`. Pentru Rezultate, adăugați câmpurile `before` și `after` fiecărui caz din `RESULTS`. Fără ele, sliderul funcționează cu placeholdere („Fotografie înainte” / „Fotografie după”). Puteți completa și doar una dintre cele două fotografii.
 
-Prompturile folosite pentru imaginile și video-ul demo sunt în `docs/media-prompts.md`. Pentru un video nou, puneți clipul în `media-src/incoming/hero-video.mp4` și rulați `bash scripts/media/process-hero.sh`. Scriptul face bucla fără cusătură, posterul și variantele webm/mp4. Verificarea lor se face cu `bash scripts/media/check-hero.sh`. Ambele scripturi au nevoie de ffmpeg.
+Prompturile folosite pentru imaginile și video-ul demo sunt în `docs/media-prompts.md`. Pentru un video nou, puneți clipul în `media-src/incoming/hero-video.mp4` și rulați `bash scripts/media/process-hero.sh`. Scriptul face bucla continuă, posterul și variantele webm/mp4. Verificarea lor se face cu `bash scripts/media/check-hero.sh`.
+
+- Aveți nevoie de ffmpeg și de Python cu `torch`, `opencv-python`, `numpy` și `pillow`.
+- Puneți și imaginea din care a fost animat clipul, în `media-src/incoming/hero-scene.jpg`. Din ea vin detaliile clare (`hero_sharpen.py`, circa 10 minute, o singură dată; ștergeți `media-src/work/hero` ca să se refacă).
+- Camera trebuie să fie fixă. Fiecare personaj merge înainte și înapoi între două cadre în care stă pe loc. Cadrele și zonele personajelor sunt scrise în `hero_loop.py` pentru clipul demo și trebuie ajustate pentru alt clip.
 
 ## Ce trebuie conectat la lansare
 
