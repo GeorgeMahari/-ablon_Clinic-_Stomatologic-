@@ -1,6 +1,7 @@
 // Minimal Chrome DevTools Protocol driver (no dependencies).
 import { spawn, execSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -15,6 +16,12 @@ function killTree(proc) {
   } catch {}
 }
 
+// Chrome can keep profile files locked for a few seconds after it is killed (~200 MB per profile), so retry.
+async function removeProfile(dir) {
+  try { await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+  catch (e) { console.warn(`Could not delete Chrome profile ${dir}: ${e.message}`); }
+}
+
 export async function openPage(url, { width = 1440, height = 900, reducedMotion = false, blockUrls = [], mobile = width < 768 } = {}) {
   const port = nextPort++;
   const profile = mkdtempSync(join(tmpdir(), 'cdp-'));
@@ -24,7 +31,7 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
   for (let i = 0; i < 150 && !targets?.some?.((t) => t.type === 'page'); i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
   }
-  if (!targets?.some?.((t) => t.type === 'page')) { killTree(chrome); throw new Error('Chrome did not start'); }
+  if (!targets?.some?.((t) => t.type === 'page')) { killTree(chrome); await removeProfile(profile); throw new Error('Chrome did not start'); }
   const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0;
@@ -71,6 +78,7 @@ export async function openPage(url, { width = 1440, height = 900, reducedMotion 
         bws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
         await sleep(500);
       } catch {}
-      ws.close(); killTree(chrome); await sleep(300); try { rmSync(profile, { recursive: true, force: true }); } catch {} },
+      ws.close(); killTree(chrome); await removeProfile(profile);
+    },
   };
 }
